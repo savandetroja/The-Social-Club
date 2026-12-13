@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Social Club | Event Management &amp; Ticketing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 5%;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-decoration: none;
+            color: #0f172a;
+        }
+        .nav-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.625rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-outline {
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+        }
+        .btn-outline:hover { background: #f1f5f9; }
+        .btn-primary {
+            color: #ffffff;
+            background: #0f172a;
+            border: 1px solid #0f172a;
+        }
+        .btn-primary:hover { background: #1e293b; }
+        .hero {
+            max-width: 1100px;
+            margin: 5rem auto;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 3rem;
+        }
+        .hero-content { max-width: 600px; }
+        .hero-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #475569;
+            background: #e2e8f0;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            margin-bottom: 1.25rem;
+        }
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.25rem;
+        }
+        .hero-text {
+            font-size: 1.125rem;
+            color: #475569;
+            margin-bottom: 2rem;
+        }
+        .hero-side-cta {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 2rem;
+            min-width: 300px;
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+            text-align: center;
+        }
+        .hero-side-cta h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .hero-side-cta p { font-size: 0.875rem; color: #64748b; margin-bottom: 1.5rem; }
+        .hero-side-cta .btn { width: 100%; padding: 0.875rem; font-size: 1rem; }
+        .features {
+            max-width: 1100px;
+            margin: 4rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+        .feature-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+        .feature-card h4 { font-size: 1rem; margin-bottom: 0.5rem; }
+        .feature-card p { font-size: 0.875rem; color: #475569; }
+        @media (max-width: 768px) {
+            .hero { flex-direction: column; margin: 3rem auto; text-align: center; }
+            .hero-title { font-size: 2.25rem; }
+            .hero-side-cta { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="brand">THE SOCIAL CLUB</a>
+        <div class="nav-actions">
+            <a href="{% url 'events:event_list' %}" class="btn btn-outline">All Events</a>
+            {% if user.is_authenticated %}
+                {% if user.is_super_admin %}
+                    <a href="/super-admin/dashboard/" class="btn btn-primary">Super Admin</a>
+                {% elif user.is_organizer_role %}
+                    <a href="/organizer/dashboard/" class="btn btn-primary">Organizer Panel</a>
+                {% else %}
+                    <a href="/dashboard/" class="btn btn-primary">My Dashboard</a>
+                {% endif %}
+                <a href="{% url 'accounts:logout' %}" class="btn btn-outline">Logout</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline">Sign In</a>
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-badge">The Social Club Platform</span>
+            <h1 class="hero-title">Discover &amp; Book Unforgettable Events.</h1>
+            <p class="hero-text">
+                From live concerts and tech conferences to exclusive club nights. Browse curated events from verified organizations and book your tickets in seconds.
+            </p>
+        </div>
+
+        <aside class="hero-side-cta">
+            <h3>Ready to Attend?</h3>
+            <p>Explore all upcoming events and reserve your spot today.</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'events:event_list' %}" class="btn btn-primary">Book Events &rarr;</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}?next=/events/" class="btn btn-primary">Book Events &rarr;</a>
+            {% endif %}
+        </aside>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <h4>Verified Organizations</h4>
+            <p>Events hosted by approved organizations with dedicated event &amp; attendee management.</p>
+        </div>
+        <div class="feature-card">
+            <h4>Instant Ticket Booking</h4>
+            <p>Sign in once and book tickets for any event with real-time seat availability.</p>
+        </div>
+        <div class="feature-card">
+            <h4>Unified Access</h4>
+            <p>Single secure login for Attendees, Organizations, and Super Administrators.</p>
+        </div>
+    </section>
+</body>
+</html>
+

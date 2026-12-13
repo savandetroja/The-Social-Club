@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Dashboard | The Social Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Inter", sans-serif; background: #f8fafc; color: #0f172a; }
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 5%; background: #0f172a; color: #ffffff;
+        }
+        .topbar h1 { font-size: 1.125rem; font-weight: 600; }
+        .container { max-width: 1150px; margin: 2rem auto; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 2rem; }
+        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.5rem; }
+        .card h2 { font-size: 1.125rem; margin-bottom: 1rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
+        input, textarea {
+            width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 0.875rem;
+        }
+        .btn {
+            padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
+            font-size: 0.875rem; font-weight: 500; text-decoration: none;
+        }
+        .btn-primary { background: #0f172a; color: #ffffff; }
+        .btn-danger { background: #dc2626; color: #ffffff; }
+        .btn-light { background: #ffffff; color: #0f172a; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        th, td { text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid #e2e8f0; }
+        th { color: #64748b; font-weight: 600; }
+        .alert { padding: 0.75rem 1rem; border-radius: 6px; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 0.875rem; }
+        .alert-error { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+        .inline-form { display: flex; gap: 0.5rem; align-items: center; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <h1>The Social Club &mdash; Super Admin Dashboard</h1>
+        <a href="{% url 'accounts:logout' %}" class="btn btn-light">Logout</a>
+    </header>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-error{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card">
+            <h2>Create New Organization</h2>
+            <form method="post" class="form-grid">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_org">
+                <input type="text" name="organization_name" placeholder="Organization Name" required>
+                <input type="email" name="email" placeholder="Organization Email" required>
+                <input type="text" name="phone_number" placeholder="Phone Number">
+                <input type="password" name="password" placeholder="Password" required>
+                <input type="text" name="description" placeholder="Description">
+                <button type="submit" class="btn btn-primary">Create Organization</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Manage Organizations ({{ organizations.count }})</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Organization</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Active</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for org in organizations %}
+                    <tr>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_org">
+                            <input type="hidden" name="org_id" value="{{ org.id }}">
+                            <td><input type="text" name="organization_name" value="{{ org.organization_name }}"></td>
+                            <td>{{ org.contact_email }}</td>
+                            <td><input type="text" name="phone_number" value="{{ org.phone_number }}"></td>
+                            <td><input type="checkbox" name="is_active" {% if org.is_active %}checked{% endif %} style="width:auto;"></td>
+                            <td class="inline-form">
+                                <button type="submit" class="btn btn-primary">Update</button>
+                        </form>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_org">
+                            <input type="hidden" name="org_id" value="{{ org.id }}">
+                            <button type="submit" class="btn btn-danger">Remove</button>
+                        </form>
+                            </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">No organizations created yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Manage Users ({{ users.count }})</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Joined</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.full_name }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.phone_number }}</td>
+                        <td>{{ u.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_user">
+                                <input type="hidden" name="user_id" value="{{ u.id }}">
+                                <button type="submit" class="btn btn-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">No registered users yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+

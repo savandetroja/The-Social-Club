@@ -28,8 +28,10 @@ def anonymous_required(redirect_to=None):
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
             if request.user.is_authenticated:
-                if request.user.is_admin_role:
-                    return redirect("/admin-panel/dashboard/")
+                if request.user.is_super_admin:
+                    return redirect("/super-admin/dashboard/")
+                if request.user.is_organizer_role:
+                    return redirect("/organizer/dashboard/")
                 return redirect("/dashboard/")
             return view_func(request, *args, **kwargs)
         return _wrapped_view

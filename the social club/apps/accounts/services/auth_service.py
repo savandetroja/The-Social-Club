@@ -34,6 +34,11 @@ def authenticate_and_login(request, *, email: str, password: str, remember_me: b
     else:
         request.session.set_expiry(1209600)  # 14 days
 
-    redirect_url = "/admin-panel/dashboard/" if user.is_admin_role else "/dashboard/"
+    if user.is_super_admin:
+        redirect_url = "/super-admin/dashboard/"
+    elif user.is_organizer_role:
+        redirect_url = "/organizer/dashboard/"
+    else:
+        redirect_url = "/dashboard/"
     return user, redirect_url
 

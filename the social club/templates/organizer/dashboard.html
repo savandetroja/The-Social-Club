@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Dashboard | The Social Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Inter", sans-serif; background: #f8fafc; color: #0f172a; }
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 5%; background: #0f172a; color: #ffffff;
+        }
+        .topbar h1 { font-size: 1.125rem; font-weight: 600; }
+        .container { max-width: 1150px; margin: 2rem auto; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 2rem; }
+        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.5rem; }
+        .card h2 { font-size: 1.125rem; margin-bottom: 1rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
+        input {
+            width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 0.875rem;
+        }
+        .btn {
+            padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
+            font-size: 0.875rem; font-weight: 500; text-decoration: none;
+        }
+        .btn-primary { background: #0f172a; color: #ffffff; }
+        .btn-danger { background: #dc2626; color: #ffffff; }
+        .btn-light { background: #ffffff; color: #0f172a; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        th, td { text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid #e2e8f0; }
+        th { color: #64748b; font-weight: 600; }
+        .alert { padding: 0.75rem 1rem; border-radius: 6px; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 0.875rem; }
+        .alert-error { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+        .inline-form { display: flex; gap: 0.5rem; align-items: center; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <h1>{{ organizer.organization_name }} &mdash; Organization Dashboard</h1>
+        <a href="{% url 'accounts:logout' %}" class="btn btn-light">Logout</a>
+    </header>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-error{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card">
+            <h2>Create New Event</h2>
+            <form method="post" class="form-grid">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_event">
+                <input type="text" name="title" placeholder="Event Title" required>
+                <input type="text" name="city" placeholder="City" required>
+                <input type="text" name="venue_name" placeholder="Venue Name" required>
+                <input type="datetime-local" name="event_date" required>
+                <input type="number" step="0.01" name="ticket_price" placeholder="Ticket Price" required>
+                <input type="number" name="total_tickets" placeholder="Total Tickets" value="100" required>
+                <button type="submit" class="btn btn-primary">Create Event</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>My Events ({{ events.count }})</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>City</th>
+                        <th>Venue</th>
+                        <th>Price</th>
+                        <th>Available</th>
+                        <th>Published</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_event">
+                            <input type="hidden" name="event_id" value="{{ event.id }}">
+                            <td><input type="text" name="title" value="{{ event.title }}"></td>
+                            <td><input type="text" name="city" value="{{ event.city }}"></td>
+                            <td><input type="text" name="venue_name" value="{{ event.venue_name }}"></td>
+                            <td><input type="number" step="0.01" name="ticket_price" value="{{ event.ticket_price }}"></td>
+                            <td>{{ event.available_tickets }} / {{ event.total_tickets }}</td>
+                            <td><input type="checkbox" name="is_published" {% if event.is_published %}checked{% endif %} style="width:auto;"></td>
+                            <td class="inline-form">
+                                <button type="submit" class="btn btn-primary">Update</button>
+                        </form>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_event">
+                            <input type="hidden" name="event_id" value="{{ event.id }}">
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                            </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7">No events created yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Users Who Booked My Events ({{ bookings.count }})</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Event</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td>{{ b.user.full_name }}</td>
+                        <td>{{ b.user.email }}</td>
+                        <td>{{ b.event.title }}</td>
+                        <td>{{ b.quantity }}</td>
+                        <td>&#8377;{{ b.total_amount }}</td>
+                        <td>{{ b.status }}</td>
+                        <td>
+                            {% if b.status != 'CANCELLED' %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="cancel_booking">
+                                <input type="hidden" name="booking_id" value="{{ b.id }}">
+                                <button type="submit" class="btn btn-danger">Cancel</button>
+                            </form>
+                            {% else %}
+                                Cancelled
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7">No bookings yet for your events.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+

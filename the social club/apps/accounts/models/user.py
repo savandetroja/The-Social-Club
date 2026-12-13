@@ -31,8 +31,8 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, full_name, phone_number="", password=None, **extra_fields):
-        """Create and return an administrator with the ADMIN role."""
-        extra_fields.setdefault("role", User.Role.ADMIN)
+        """Create and return a super administrator with the SUPER_ADMIN role."""
+        extra_fields.setdefault("role", User.Role.SUPER_ADMIN)
         extra_fields.setdefault("is_active", True)
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
@@ -55,7 +55,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     """Custom User model for MORROW Event Management & Ticket Booking System."""
 
     class Role(models.TextChoices):
-        ADMIN = "ADMIN", "Admin"
+        SUPER_ADMIN = "SUPER_ADMIN", "Super Admin"
+        ORGANIZER = "ORGANIZER", "Organizer"
         USER = "USER", "User"
 
     full_name = models.CharField(max_length=150)
@@ -87,8 +88,12 @@ class User(AbstractBaseUser, PermissionsMixin):
         return f"{self.full_name} ({self.email})"
 
     @property
-    def is_admin_role(self):
-        return self.role == self.Role.ADMIN
+    def is_super_admin(self):
+        return self.role == self.Role.SUPER_ADMIN
+
+    @property
+    def is_organizer_role(self):
+        return self.role == self.Role.ORGANIZER
 
     @property
     def is_user_role(self):

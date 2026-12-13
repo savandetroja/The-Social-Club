@@ -3,46 +3,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Side Dashboard</title>
+    <title>User Dashboard | The Social Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-            background-color: #ffffff;
-            color: #111827;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: "Inter", sans-serif; background: #f8fafc; color: #0f172a; }
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 5%; background: #0f172a; color: #ffffff;
         }
-        .dashboard-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            letter-spacing: -0.02em;
+        .topbar h1 { font-size: 1.125rem; font-weight: 600; }
+        .nav-actions { display: flex; gap: 0.75rem; }
+        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.5rem; }
+        .card h2 { font-size: 1.125rem; margin-bottom: 1rem; }
+        .btn {
+            padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
+            font-size: 0.875rem; font-weight: 500; text-decoration: none;
         }
-        .logout-btn {
-            padding: 0.5rem 1.25rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: #ffffff;
-            background-color: #0f172a;
-            border: none;
-            border-radius: 6px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-        .logout-btn:hover {
-            background-color: #1e293b;
-        }
+        .btn-light { background: #ffffff; color: #0f172a; }
+        .btn-outline { border: 1px solid #cbd5e1; color: #ffffff; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        th, td { text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid #e2e8f0; }
+        th { color: #64748b; font-weight: 600; }
+        .alert { padding: 0.75rem 1rem; border-radius: 6px; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 0.875rem; margin-bottom: 1rem; }
     </style>
 </head>
 <body>
-    <div class="dashboard-title">User Side Dashboard</div>
-    <a href="{% url 'accounts:logout' %}" class="logout-btn">Logout</a>
+    <header class="topbar">
+        <h1>Welcome, {{ user.full_name }}</h1>
+        <div class="nav-actions">
+            <a href="{% url 'events:event_list' %}" class="btn btn-outline">Browse Events</a>
+            <a href="{% url 'accounts:logout' %}" class="btn btn-light">Logout</a>
+        </div>
+    </header>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card">
+            <h2>My Profile</h2>
+            <p><strong>Name:</strong> {{ user.full_name }} &nbsp;|&nbsp; <strong>Email:</strong> {{ user.email }} &nbsp;|&nbsp; <strong>Phone:</strong> {{ user.phone_number|default:"Not provided" }}</p>
+        </div>
+
+        <div class="card">
+            <h2>All Upcoming Events</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Organization</th>
+                        <th>City &amp; Venue</th>
+                        <th>Date</th>
+                        <th>Price</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ev in events %}
+                    <tr>
+                        <td>{{ ev.title }}</td>
+                        <td>{{ ev.organizer.organization_name }}</td>
+                        <td>{{ ev.city }} - {{ ev.venue_name }}</td>
+                        <td>{{ ev.event_date|date:"M d, Y - h:i A" }}</td>
+                        <td>&#8377;{{ ev.ticket_price }}</td>
+                        <td>
+                            <form method="post" action="{% url 'bookings:book_event' ev.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-light" style="border: 1px solid #cbd5e1;">Book Ticket</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6">No upcoming events available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>My Booked Tickets</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Organization</th>
+                        <th>Date</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td>{{ b.event.title }}</td>
+                        <td>{{ b.event.organizer.organization_name }}</td>
+                        <td>{{ b.event.event_date|date:"M d, Y - h:i A" }}</td>
+                        <td>{{ b.quantity }}</td>
+                        <td>&#8377;{{ b.total_amount }}</td>
+                        <td>{{ b.status }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6">You haven't booked any tickets yet. <a href="{% url 'events:event_list' %}">Browse events</a></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </body>
 </html>
-
