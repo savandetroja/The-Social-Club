@@ -1,149 +1,61 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Events | The Social Club</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
-        }
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1.25rem 5%;
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        .brand {
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-decoration: none;
-            color: #0f172a;
-        }
-        .container {
-            max-width: 1100px;
-            margin: 3rem auto;
-            padding: 0 1.5rem;
-        }
-        .page-header { margin-bottom: 2rem; }
-        .page-header h1 { font-size: 2rem; font-weight: 700; }
-        .page-header p { color: #475569; margin-top: 0.25rem; }
-        .events-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-            gap: 1.5rem;
-        }
-        .event-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-        .event-org {
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            color: #64748b;
-        }
-        .event-title { font-size: 1.25rem; font-weight: 600; margin-top: 0.25rem; }
-        .event-meta { font-size: 0.875rem; color: #475569; margin-top: 0.5rem; }
-        .event-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 1rem;
-            border-top: 1px solid #e2e8f0;
-        }
-        .price { font-size: 1.125rem; font-weight: 700; }
-        .btn {
-            padding: 0.5rem 1rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-            border-radius: 6px;
-            text-decoration: none;
-            border: none;
-            cursor: pointer;
-            background: #0f172a;
-            color: #ffffff;
-        }
-        .btn:hover { background: #1e293b; }
-        .btn-outline {
-            background: #ffffff;
-            color: #0f172a;
-            border: 1px solid #cbd5e1;
-        }
-        .empty {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 3rem;
-            text-align: center;
-            color: #64748b;
-        }
-    </style>
-</head>
-<body>
-    <nav class="navbar">
-        <a href="/" class="brand">THE SOCIAL CLUB</a>
-        <div>
-            {% if user.is_authenticated %}
-                <a href="/dashboard/" class="btn btn-outline">Dashboard</a>
-                <a href="{% url 'accounts:logout' %}" class="btn">Logout</a>
-            {% else %}
-                <a href="{% url 'accounts:login' %}" class="btn">Sign In</a>
-            {% endif %}
-        </div>
-    </nav>
+{% extends "base/base.html" %}
+{% load static %}
 
-    <div class="container">
-        <div class="page-header">
-            <h1>Upcoming Events</h1>
-            <p>Browse all events and book your tickets.</p>
-        </div>
+{% block title %}Explore Events | The Social Club{% endblock %}
 
-        {% if events %}
-            <div class="events-grid">
-                {% for event in events %}
-                    <div class="event-card">
-                        <div>
-                            <div class="event-org">{{ event.organizer.organization_name }}</div>
-                            <h2 class="event-title">{{ event.title }}</h2>
-                            <p class="event-meta">{{ event.city }} &bull; {{ event.venue_name }}</p>
-                            <p class="event-meta">{{ event.event_date|date:"M d, Y - h:i A" }}</p>
-                            <p class="event-meta">{{ event.available_tickets }} tickets left</p>
-                        </div>
-                        <div class="event-footer">
-                            <span class="price">&#8377;{{ event.ticket_price }}</span>
-                            {% if user.is_authenticated and user.is_user_role %}
-                                <form method="post" action="{% url 'bookings:book_event' event.id %}">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" class="btn">Book Ticket</button>
-                                </form>
-                            {% elif not user.is_authenticated %}
-                                <a href="{% url 'accounts:login' %}?next=/events/" class="btn">Login to Book</a>
-                            {% endif %}
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="empty">
-                <p>No events published yet. Check back soon!</p>
-            </div>
-        {% endif %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/events.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="events-hero">
+    <h1>Discover Your Next Experience</h1>
+    <p>Browse all upcoming events and reserve your tickets.</p>
+
+    <div class="events-toolbar">
+        <div class="search-input-wrap">
+            <input type="search" id="eventSearchInput" class="form-input" placeholder="Search by event title, city, venue, or organization..." aria-label="Search events">
+        </div>
     </div>
-</body>
-</html>
+</section>
 
+{% if events %}
+<section class="events-grid">
+    {% for event in events %}
+        <article class="event-card" data-search="{{ event.title }} {{ event.city }} {{ event.venue_name }} {{ event.organizer.organization_name }}">
+            <div class="event-cover">
+                <img src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=800&q=80" alt="{{ event.title }}">
+                <span class="event-date-badge">{{ event.event_date|date:"M d, Y" }}</span>
+            </div>
+            <div class="event-body">
+                <div>
+                    <div class="event-org-label">{{ event.organizer.organization_name }}</div>
+                    <h2 class="event-title">{{ event.title }}</h2>
+                    <p class="event-meta">{{ event.city }} &bull; {{ event.venue_name }}</p>
+                    <p class="event-meta">{{ event.event_date|date:"h:i A" }} &bull; <span class="badge badge-lavender">{{ event.available_tickets }} left</span></p>
+                </div>
+                <div class="event-footer">
+                    <span class="event-price">&#8377;{{ event.ticket_price }}</span>
+                    {% if user.is_authenticated and user.is_user_role %}
+                        <form method="post" action="{% url 'bookings:book_event' event.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm">Book Ticket</button>
+                        </form>
+                    {% elif not user.is_authenticated %}
+                        <a href="{% url 'accounts:login' %}?next=/events/" class="btn btn-primary btn-sm">Login to Book</a>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    {% endfor %}
+</section>
+{% else %}
+<section style="max-width:1240px;margin:0 auto;padding:0 1.5rem 3rem;">
+    <div class="empty-state">
+        <h2 style="font-size:1.25rem;margin-bottom:0.5rem;">No Events Published Yet</h2>
+        <p>Check back soon for upcoming experiences.</p>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

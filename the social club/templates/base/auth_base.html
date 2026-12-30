@@ -7,32 +7,40 @@
     <title>{% block title %}The Social Club{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/base/variables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base/reset.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/ui.css' %}">
     <link rel="stylesheet" href="{% static 'css/pages/auth.css' %}">
 </head>
-<body class="auth-body">
-    <main class="auth-wrapper">
-        <div class="auth-card">
-            <div class="auth-brand">
-                <span class="brand-mark">THE SOCIAL CLUB</span>
-                <p class="brand-tagline">Event Management &amp; Ticketing</p>
+<body>
+    {% include "partials/toasts.html" %}
+
+    <div class="auth-split-layout">
+        <aside class="auth-visual-panel">
+            <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80" alt="The Social Club live event" class="auth-visual-bg">
+            <div style="position:relative;z-index:2;">
+                <a href="/" class="brand-logo" style="color:#FFFFFF;">
+                    <span class="brand-dot"></span>
+                    <span>THE SOCIAL CLUB</span>
+                </a>
             </div>
+            <div class="auth-visual-content">
+                <h2>Every Great Experience Begins Here.</h2>
+                <p>Sign in to book unforgettable events, manage your tickets, or host experiences for your community.</p>
+            </div>
+            <div style="position:relative;z-index:2;font-size:0.8125rem;color:#B4B4CC;">
+                &copy; 2026 The Social Club
+            </div>
+        </aside>
 
-            {% if messages %}
-                <div class="auth-messages" role="alert">
-                    {% for message in messages %}
-                        <div class="alert alert-{{ message.tags|default:'info' }}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
+        <main class="auth-form-panel">
+            <div class="auth-card">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
 
-            {% block content %}{% endblock %}
-        </div>
-    </main>
     <script src="{% static 'js/pages/auth.js' %}" defer></script>
 </body>
 </html>
-

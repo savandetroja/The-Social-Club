@@ -1,0 +1,10 @@
+{% if messages %}
+<div class="toast-container" role="alert">
+    {% for message in messages %}
+        <div class="toast toast-{{ message.tags|default:'success' }}">
+            <span>{{ message }}</span>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+

@@ -1,0 +1,26 @@
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a href="/" class="brand-logo" style="color:#FFFFFF;">
+                <span class="brand-dot"></span>
+                <span>THE SOCIAL CLUB</span>
+            </a>
+            <p>Discover unforgettable events, connect with people, and be part of experiences worth remembering.</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="{% url 'events:event_list' %}">Explore Events</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'accounts:logout' %}">Logout</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Sign In</a>
+                <a href="{% url 'accounts:register' %}">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; 2026 The Social Club. All rights reserved.
+    </div>
+</footer>
+

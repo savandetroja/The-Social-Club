@@ -56,7 +56,7 @@ class MultiRoleAndBookingTests(TestCase):
     def test_landing_and_events_pages_public(self):
         res_landing = self.client.get("/")
         self.assertEqual(res_landing.status_code, 200)
-        self.assertContains(res_landing, "Book Events")
+        self.assertContains(res_landing, "Explore Events")
 
         res_events = self.client.get("/events/")
         self.assertEqual(res_events.status_code, 200)

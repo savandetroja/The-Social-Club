@@ -1,120 +1,134 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Dashboard | The Social Club</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: "Inter", sans-serif; background: #f8fafc; color: #0f172a; }
-        .topbar {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 1rem 5%; background: #0f172a; color: #ffffff;
-        }
-        .topbar h1 { font-size: 1.125rem; font-weight: 600; }
-        .nav-actions { display: flex; gap: 0.75rem; }
-        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
-        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.5rem; }
-        .card h2 { font-size: 1.125rem; margin-bottom: 1rem; }
-        .btn {
-            padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
-            font-size: 0.875rem; font-weight: 500; text-decoration: none;
-        }
-        .btn-light { background: #ffffff; color: #0f172a; }
-        .btn-outline { border: 1px solid #cbd5e1; color: #ffffff; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-        th, td { text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid #e2e8f0; }
-        th { color: #64748b; font-weight: 600; }
-        .alert { padding: 0.75rem 1rem; border-radius: 6px; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 0.875rem; margin-bottom: 1rem; }
-    </style>
-</head>
-<body>
-    <header class="topbar">
-        <h1>Welcome, {{ user.full_name }}</h1>
-        <div class="nav-actions">
-            <a href="{% url 'events:event_list' %}" class="btn btn-outline">Browse Events</a>
-            <a href="{% url 'accounts:logout' %}" class="btn btn-light">Logout</a>
+{% extends "base/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}My Dashboard | The Social Club{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/events.css' %}">
+{% endblock %}
+
+{% block sidebar_links %}
+<a href="#overview" class="sidebar-link active">Overview</a>
+<a href="#upcoming-events" class="sidebar-link">Upcoming Events</a>
+<a href="#my-tickets" class="sidebar-link">My Tickets</a>
+<a href="{% url 'events:event_list' %}" class="sidebar-link">Explore All Events</a>
+{% endblock %}
+
+{% block topbar_title %}
+<h1 style="font-size:1.25rem;font-weight:700;">Welcome back, {{ user.full_name }}!</h1>
+<p style="font-size:0.8125rem;color:var(--color-text-secondary);">Ready to discover your next experience?</p>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'events:event_list' %}" class="btn btn-primary btn-sm">Explore Events</a>
+{% endblock %}
+
+{% block content %}
+<section id="overview" class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+        <div>
+            <span class="badge badge-lavender">Member Profile</span>
+            <h2 style="font-size:1.125rem;margin-top:0.5rem;">{{ user.full_name }}</h2>
+            <p style="font-size:0.875rem;color:var(--color-text-secondary);">
+                {{ user.email }} &bull; {{ user.phone_number|default:"No phone added" }}
+            </p>
         </div>
-    </header>
-
-    <div class="container">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
-
-        <div class="card">
-            <h2>My Profile</h2>
-            <p><strong>Name:</strong> {{ user.full_name }} &nbsp;|&nbsp; <strong>Email:</strong> {{ user.email }} &nbsp;|&nbsp; <strong>Phone:</strong> {{ user.phone_number|default:"Not provided" }}</p>
-        </div>
-
-        <div class="card">
-            <h2>All Upcoming Events</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Event</th>
-                        <th>Organization</th>
-                        <th>City &amp; Venue</th>
-                        <th>Date</th>
-                        <th>Price</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for ev in events %}
-                    <tr>
-                        <td>{{ ev.title }}</td>
-                        <td>{{ ev.organizer.organization_name }}</td>
-                        <td>{{ ev.city }} - {{ ev.venue_name }}</td>
-                        <td>{{ ev.event_date|date:"M d, Y - h:i A" }}</td>
-                        <td>&#8377;{{ ev.ticket_price }}</td>
-                        <td>
-                            <form method="post" action="{% url 'bookings:book_event' ev.id %}">
-                                {% csrf_token %}
-                                <input type="hidden" name="quantity" value="1">
-                                <button type="submit" class="btn btn-light" style="border: 1px solid #cbd5e1;">Book Ticket</button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="6">No upcoming events available.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        <div class="card">
-            <h2>My Booked Tickets</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Event</th>
-                        <th>Organization</th>
-                        <th>Date</th>
-                        <th>Qty</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for b in bookings %}
-                    <tr>
-                        <td>{{ b.event.title }}</td>
-                        <td>{{ b.event.organizer.organization_name }}</td>
-                        <td>{{ b.event.event_date|date:"M d, Y - h:i A" }}</td>
-                        <td>{{ b.quantity }}</td>
-                        <td>&#8377;{{ b.total_amount }}</td>
-                        <td>{{ b.status }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr><td colspan="6">You haven't booked any tickets yet. <a href="{% url 'events:event_list' %}">Browse events</a></td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div style="font-size:0.8125rem;color:var(--color-text-secondary);">
+            Member since {{ user.created_at|date:"M Y" }}
         </div>
     </div>
-</body>
-</html>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Bookings</div>
+        <div class="stat-value">{{ bookings.count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Upcoming Events Available</div>
+        <div class="stat-value">{{ events.count }}</div>
+    </div>
+</section>
+
+<section id="upcoming-events">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2 style="font-size:1.25rem;font-weight:700;">Upcoming Events</h2>
+        <a href="{% url 'events:event_list' %}" class="btn btn-lavender btn-sm">View All</a>
+    </div>
+
+    {% if events %}
+    <div class="events-grid" style="padding:0;">
+        {% for ev in events %}
+        <article class="event-card">
+            <div class="event-cover">
+                <img src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=800&q=80" alt="{{ ev.title }}">
+                <span class="event-date-badge">{{ ev.event_date|date:"M d, Y" }}</span>
+            </div>
+            <div class="event-body">
+                <div>
+                    <div class="event-org-label">{{ ev.organizer.organization_name }}</div>
+                    <h3 class="event-title">{{ ev.title }}</h3>
+                    <p class="event-meta">{{ ev.city }} &bull; {{ ev.venue_name }}</p>
+                    <p class="event-meta"><span class="badge badge-lavender">{{ ev.available_tickets }} tickets left</span></p>
+                </div>
+                <div class="event-footer">
+                    <span class="event-price">&#8377;{{ ev.ticket_price }}</span>
+                    <form method="post" action="{% url 'bookings:book_event' ev.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-primary btn-sm">Book Ticket</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No upcoming events available right now.</p>
+    </div>
+    {% endif %}
+</section>
+
+<section id="my-tickets" class="card">
+    <h2 style="font-size:1.125rem;font-weight:700;margin-bottom:1rem;">My Booked Tickets</h2>
+    {% if bookings %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Organization</th>
+                    <th>Event Date</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td style="font-weight:600;">{{ b.event.title }}</td>
+                    <td>{{ b.event.organizer.organization_name }}</td>
+                    <td>{{ b.event.event_date|date:"M d, Y - h:i A" }}</td>
+                    <td>{{ b.quantity }}</td>
+                    <td style="font-weight:600;">&#8377;{{ b.total_amount }}</td>
+                    <td>
+                        {% if b.status == 'CONFIRMED' %}
+                            <span class="badge badge-success">Confirmed</span>
+                        {% else %}
+                            <span class="badge badge-error">Cancelled</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>You haven't booked any tickets yet. <a href="{% url 'events:event_list' %}" style="color:var(--color-brand);font-weight:600;">Explore events</a></p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

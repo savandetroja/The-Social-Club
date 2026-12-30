@@ -12,8 +12,9 @@ from apps.events.models import Event
 
 
 def landing_view(request):
-    """Single-page public landing page for MORROW."""
-    return render(request, "public/landing.html")
+    """Single-page public landing page for The Social Club."""
+    featured_events = Event.objects.filter(is_published=True).select_related("organizer").order_by("event_date")[:3]
+    return render(request, "public/landing.html", {"featured_events": featured_events})
 
 
 @anonymous_required()
