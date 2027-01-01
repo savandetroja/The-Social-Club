@@ -86,13 +86,3 @@ Open **`http://127.0.0.1:8000`** in your browser.
 
 ---
 
-## Contributors
-
-- **Savan Detroja** — Marwadi University (M.C.A. 2026–27)
-- **Jevin Parmar**
-
----
-
-## License
-
-This project is developed for academic and educational purposes.
