@@ -1,76 +1,98 @@
-# MORROW - Event Management & Ticket Booking System
+# The Social Club — Event Management & Ticket Booking System
 
-MORROW is a modern, enterprise-grade Event Management & Ticket Booking web application engineered for high-throughput ticketing, real-time seat reservation, secure payment workflows via Razorpay, tamper-proof QR code admission verification, and comprehensive event lifecycle analytics.
+A full-stack **Event Management & Ticket Booking System** built with **Django**, **PostgreSQL**, **HTML5**, **CSS3**, and **Vanilla JavaScript**.
 
----
-
-## 1. Project Overview & Tech Stack
-
-- **Backend:** Python 3.11+, Django 5.0 (Clean Modular Architecture / Selector-Service Pattern)
-- **Frontend:** Semantic HTML5, Modular CSS3, Vanilla JavaScript (ES6+ modular, no heavy framework dependencies)
-- **Database:** PostgreSQL (production), SQLite (local quick-boot/testing)
-- **Payment Processing:** Razorpay Gateway (Test & Live Mode with Webhook verification)
-- **Verification:** Secure Python `qrcode` generation with HMAC signature and duplicate-scan prevention
-- **Communications:** SMTP / Django Email Backend with async event hooks
-- **Version Control:** Git
+The platform supports three roles—**Super Admin**, **Organizer**, and **User**—covering event publishing, ticket discovery, bookings, and account management.
 
 ---
 
-## 2. Architecture & Design Principles
+## Features
 
-MORROW is designed adhering to proven software architecture principles:
-1. **Separation of Concerns:** Business logic lives strictly in `services/`, database reads/queries in `selectors/`, request orchestration in `views/`, and data contracts in `models/` and `forms/`.
-2. **Modular Django Apps:** Functionality is distributed across 12 domain-specific apps (`apps/accounts`, `apps/events`, `apps/ticketing`, `apps/bookings`, etc.) avoiding monolithic anti-patterns.
-3. **Robust Security:** Zero hardcoded credentials, full environment separation (`config/settings/`), CSRF protection, role-based access control, cryptographic webhook validation, and timing-attack-safe QR scanning.
-4. **Maintainability & Testability:** Dedicated unit, integration, and security test harnesses with pre-configured `pytest` suite.
+- **Authentication & Role-Based Access Control (RBAC)**
+  - Email-based login and registration with PBKDF2-SHA256 password hashing
+  - Role separation: `SUPER_ADMIN`, `ORGANIZER`, and `USER`
+  - Server-side access protection for all dashboards and routes
+- **Organizer Management**
+  - Dedicated organizer profiles linked one-to-one with user accounts
+  - Organization details, contact info, and active status management
+- **Event Management**
+  - Create, update, and publish events with venue, city, date/time, price, and ticket capacity
+  - Real-time tracking of `total_tickets` and `available_tickets`
+- **Ticket Bookings**
+  - User ticket booking workflow with quantity selection and automatic total calculation
+  - Booking status tracking (`CONFIRMED` / `CANCELLED`)
+- **Admin Oversight**
+  - Built-in Django Admin panel (`/admin/`) for managing users, roles, organizations, events, and bookings
 
 ---
 
-## 3. Directory Layout Overview
+## Tech Stack
 
-```text
-MORROW/
-├── manage.py                   # Django CLI entrypoint
-├── requirements.txt            # Production dependencies
-├── requirements-dev.txt        # Development and testing dependencies
-├── .env.example                # Canonical environment variable template
-├── .gitignore                  # Git exclusions for secrets, media, cache
-├── pytest.ini                  # Pytest test runner configuration
-│
-├── config/                     # Application configurations & settings split
-├── apps/                       # 12 Modular Django domain applications
-├── templates/                  # Layered HTML templates (base, components, roles)
-├── static/                     # Modular CSS, ES6 JS, images, and vendors
-├── media/                      # Uploaded assets (banners, avatars, generated QRs)
-├── integrations/               # External client wrappers (Razorpay, QR, SMTP)
-├── common/                     # Cross-cutting middleware, permissions, helpers
-├── database/                   # DB seeders, SQL migrations, scripts, backups
-├── tests/                      # Global integration, functional, security tests
-├── docs/                       # In-depth architectural & operational documentation
-├── scripts/                    # Setup, maintenance, and deployment utilities
-└── deployment/                 # Nginx, Gunicorn, systemd production setups
+| Layer | Technology |
+|---|---|
+| Backend | Python 3.11+, Django 5.x |
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
+| Database | PostgreSQL (with SQLite fallback for local testing) |
+| Version Control | Git & GitHub |
+
+---
+
+## Database Schema Overview
+
+Core application tables managed via Django ORM:
+
+1. **`users`** — Accounts across `SUPER_ADMIN`, `ORGANIZER`, and `USER` roles
+2. **`organizer_profiles`** — Organization details (`1 : 0..1` with `users`)
+3. **`events`** — Events created by organizers (`1 : N` from `organizer_profiles`)
+4. **`bookings`** — Ticket bookings placed by users for events (`N : 1` with `users` and `events`)
+
+---
+
+## Local Setup
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/savandetroja/The-Social-Club.git
+cd "The-Social-Club/the social club"
 ```
 
+### 2. Create & Activate Virtual Environment
+```bash
+# Windows (PowerShell)
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+Copy `.env.example` to `.env` and update your values (`SECRET_KEY`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`).
+*(If `DB_NAME` is left blank in development, Django automatically falls back to SQLite.)*
+
+### 5. Run Migrations & Create Admin Account
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+### 6. Start the Development Server
+```bash
+python manage.py runserver
+```
+Open **`http://127.0.0.1:8000`** in your browser.
+
 ---
 
-## 4. Documentation Index
+## Contributors
 
-Detailed architectural documentation is organized under [`docs/`](file:///run/media/jevin/Box%20A/The-Social-Club/docs):
-
-- **System Architecture:** [`docs/architecture/system_architecture.md`](file:///run/media/jevin/Box%20A/The-Social-Club/docs/architecture/system_architecture.md)
-- **Folder Structure Reference:** [`docs/architecture/folder_structure.md`](file:///run/media/jevin/Box%20A/The-Social-Club/docs/architecture/folder_structure.md)
-- **Database Architecture & Schema:** [`docs/database/database_design.md`](file:///run/media/jevin/Box%20A/The-Social-Club/docs/database/database_design.md)
-- **Entity Relationship Model (ERD):** [`docs/database/erd.md`](file:///run/media/jevin/Box%20A/The-Social-Club/docs/database/erd.md)
-- **Domain Modules Overview:** [`docs/modules/module_overview.md`](file:///run/media/jevin/Box%20A/The-Social-Club/docs/modules/module_overview.md)
-- **API & Endpoint Specifications:** [`docs/api/api_structure.md`](file:///run/media/jevin/Box%20A/The-Social-Club/docs/api/api_structure.md)
-- **Local Development Setup:** [`docs/setup/local_setup.md`](file:///run/media/jevin/Box%20A/The-Social-Club/docs/setup/local_setup.md)
-- **Deployment & Production Hardening:** [`docs/deployment/deployment_guide.md`](file:///run/media/jevin/Box%20A/The-Social-Club/docs/deployment/deployment_guide.md)
-- **Testing & Quality Assurance:** [`docs/testing/testing_strategy.md`](file:///run/media/jevin/Box%20A/The-Social-Club/docs/testing/testing_strategy.md)
+- **Savan Detroja** — Marwadi University (M.C.A. 2026–27)
+- **Jevin Parmar**
 
 ---
 
-## 5. Development Status
+## License
 
-> [!NOTE]
-> **Current Phase: Phase 1 (Project Architecture & Foundational Organization)**  
-> The structural skeleton, configuration environments, package initializations, and design specifications have been established. Feature implementation, model migrations, and views will be executed in Phase 2 upon architectural sign-off.
+This project is developed for academic and educational purposes.
